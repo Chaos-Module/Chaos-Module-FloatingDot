@@ -8,8 +8,8 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
     }
 }
 
-mod model;
 mod curved;
+mod model;
 mod pixels;
 use model::{Action, Config, Dock, Edge, Point, SIZES};
 
@@ -89,3 +89,5 @@ pub unsafe extern "C" fn dot_update(bytes: *mut [u8; 9], op: u32, x: i32, y: i32
     let point = c.anchor();
     point.x as u32 | (point.y as u32) << 16
 }
+
+mod fan;

@@ -9,6 +9,10 @@ static void status_row(const cube_ui_v1 *ui) {
     ui->row(ui->parent, "操作失败", "请检查设置后重试", 0, CUBE_ROW_INFO);
 }
 static uint8_t v[9];
+extern uint32_t dot_fan(const uint8_t *, const cube_fan_request *, uint8_t *);
+static uint32_t fan(const cube_fan_request *request, uint8_t *pixels) {
+  return dot_fan(v, request, pixels);
+}
 extern int32_t dot_parse(const uint8_t *, uint32_t, uint8_t *);
 extern uint32_t dot_update(uint8_t *, uint32_t, int32_t, int32_t);
 static uint32_t released(int32_t x, int32_t y) {
@@ -44,6 +48,11 @@ static int apply(uint8_t *s) {
     const cube_model_host *model = (const void *)host;
     if (!result)
       result = model->dock(host->owner, dot_update(s, 0, 0, 0), released);
+    if (!result && host->size >= sizeof(cube_fan_host)) {
+      const cube_fan_host *ext = (const void *)host;
+      if (ext->fan)
+        result = ext->fan(host->owner, fan);
+    }
     if (result)
       api->overlay(host->owner, 0, 0, NULL);
   }

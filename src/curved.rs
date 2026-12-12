@@ -143,7 +143,7 @@ fn draw(out: &mut [u8], style: Style, text: &str, angle: i32) {
                 };
                 let dark = style.kind == Kind::Brightness
                     && v as u32 * 1000
-                        <= model::brightness_progress(style.brightness) as u32 * (u + v) as u32;
+                        <= super::fan::progress(style.brightness) as u32 * (u + v) as u32;
                 out[at] = (alpha * 127 / 255) as u8 + if dark { 128 } else { 0 };
             }
         }

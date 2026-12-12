@@ -36,7 +36,54 @@ static uint32_t row(uint32_t p, const char *t, const char *v, uint32_t a,
   (void)f;
   return ++rows;
 }
-static cube_model_host model;
+static cube_fan_host extended;
+#define model extended.base.base.base
+static cube_fan_model render_fan;
+static int32_t attach(uint32_t o, cube_fan_model draw) {
+  assert(o == 7 && draw);
+  render_fan = draw;
+  return 0;
+}
+static void test_fan(void) {
+  static uint8_t image[128 * 128 * 4];
+  cube_fan_request req = {0};
+  req.value = 64;
+  assert(render_fan && render_fan(&req, image) == 48 && image[3] == 0);
+  for (unsigned i = 1; i < 4; i++) {
+    req.op = i;
+    memcpy(req.clock, "13:45", 6);
+    assert(render_fan(&req, image) == (256 | 130));
+    int visible = 0;
+    for (int j = 3; j < 128 * 128 * 4; j += 4)
+      visible += image[j] != 0;
+    assert(visible > 3000 && visible < 15000);
+  }
+  req.op = 4;
+  req.x = 300;
+  req.y = 36;
+  assert(render_fan(&req, NULL) == 3);
+  req.x = 201;
+  req.y = 55;
+  assert(render_fan(&req, NULL) == 0);
+  req.op = 5;
+  req.value = 500;
+  assert(!render_fan(&req, NULL));
+  req.op = 6;
+  assert(!render_fan(&req, NULL));
+  req.op = 7;
+  assert(!render_fan(&req, NULL));
+  req.op = 8;
+  req.y++;
+  assert(render_fan(&req, NULL) == 501);
+  req.op = 5;
+  assert(!render_fan(&req, NULL));
+  req.op = 6;
+  req.y = 134;
+  req.x = 279;
+  assert(render_fan(&req, NULL) > 700);
+  req.op = 9;
+  assert(!render_fan(&req, NULL));
+}
 #define panel model.base.overlay
 #define h panel.surface.base
 static cube_preference_ui_v1 ui;
@@ -50,7 +97,8 @@ static cube_host_v1 *setup(void) {
   b->abi = 1;
   b->redraw = redraw;
   assert(cube_plugin.activate(b) < 0);
-  b->size = sizeof(model);
+  b->size = sizeof(extended);
+  extended.fan = attach;
   cube_page_layout_ui_v1 *l =
       &ui.candidates.navigation.list.controls.input.chinese.keyboard.layout;
   l->configure_page = layout;
@@ -105,6 +153,7 @@ int main(void) {
   h.shortcut = run;
   assert(!activate(b) && !render(0, view) && rows == 7);
   assert(!event(0, 1) && diameter == 48 && select_slot);
+  test_fan();
   assert(!event(0, 4) && !render(1, view) && rows == 16);
   assert(v[3] == 0 && v[4] == 3 && v[5] == 1 && alpha[v[2]] == 83);
   assert(!event(1, 11) && v[3] == 1 && v[5] == 0);
