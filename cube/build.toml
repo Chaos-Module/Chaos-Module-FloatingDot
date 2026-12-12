@@ -1,4 +1,3 @@
-blocked = "Host tests only. Missing verified adapter for overlay.shortcuts"
 schema = 1
 source = "src/main.c"
 targets = ["p67-3.101.043"]
