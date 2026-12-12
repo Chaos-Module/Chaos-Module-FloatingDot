@@ -9,6 +9,8 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 }
 
 mod model;
+mod curved;
+mod pixels;
 use model::{Action, Config, Dock, Edge, Point, SIZES};
 
 fn unpack(b: &[u8; 9]) -> Option<Config> {
