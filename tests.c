@@ -24,7 +24,7 @@ static int32_t save(uint32_t o, const uint8_t *in, uint32_t n) {
 }
 static void redraw(uint32_t o) { assert(o == 7); }
 static int32_t layout(uint32_t o, int32_t x, uint32_t y) {
-  assert(o == 7 && x >= -24 && x <= 24 && y <= 64);
+  assert(o == 7 && x == 0 && y == 6);
   return 0;
 }
 static uint32_t row(uint32_t p, const char *t, const char *v, uint32_t a,
@@ -85,7 +85,9 @@ int main(void) {
   assert(!activate(b) && !render(0, view) && rows == 7);
   assert(!event(0, 1) && diameter == 48 && select_slot);
   assert(!event(0, 4) && !render(1, view) && rows == 16);
-  assert(!event(1, 12) && v[3] == 2 && v[5] == 4);
+  assert(v[3] == 0 && v[4] == 3 && v[5] == 1 && alpha[v[2]] == 83);
+  assert(!event(1, 11) && v[3] == 1 && v[5] == 0);
+  assert(!event(1, 12) && v[3] == 2);
   select_slot(0);
   assert(action == 2);
   fail = 1;

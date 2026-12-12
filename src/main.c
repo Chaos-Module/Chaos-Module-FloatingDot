@@ -30,7 +30,7 @@ static int32_t activate(const cube_host_v1 *h) {
     return -71;
   int n = config.read_config(h->owner, v, sizeof v);
   if (n == -2) {
-    static const uint8_t defaults[] = {0, 2, 0, 4, 1, 2};
+    static const uint8_t defaults[] = {0, 2, 1, 0, 3, 1};
     for (int i = 0; i < 6; i++)
       v[i] = defaults[i];
   } else if (n != 6 || v[0] > 1 || v[1] >= 6 || v[2] >= 5 || v[3] >= 9 ||
@@ -55,7 +55,7 @@ static const char *title(uint32_t p) {
   return p == 0 ? "灵动点" : p <= 3 ? "功能列表" : NULL;
 }
 static int32_t render(uint32_t p, const cube_ui_v1 *u) {
-  if (!host || p > 3 || cube_layout(u, host->owner, 2, 6))
+  if (!host || p > 3 || cube_layout(u, host->owner, 0, 6))
     return -22;
   if (p) {
     for (int i = 0; i < 9; i++)
