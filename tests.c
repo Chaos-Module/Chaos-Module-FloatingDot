@@ -36,7 +36,8 @@ static uint32_t row(uint32_t p, const char *t, const char *v, uint32_t a,
   (void)f;
   return ++rows;
 }
-static cube_development_host h;
+static cube_overlay_host panel;
+#define h panel.surface.base
 static cube_preference_ui_v1 ui;
 static cube_ui_v1 *view;
 static cube_host_v1 *setup(void) {
@@ -48,7 +49,7 @@ static cube_host_v1 *setup(void) {
   b->abi = 1;
   b->redraw = redraw;
   assert(cube_plugin.activate(b) < 0);
-  b->size = sizeof(h);
+  b->size = sizeof(panel);
   cube_page_layout_ui_v1 *l =
       &ui.candidates.navigation.list.controls.input.chinese.keyboard.layout;
   l->configure_page = layout;
@@ -77,7 +78,12 @@ static int32_t open_page(uint32_t o, uint32_t p) {
   assert(o == 7 && p == 1);
   return 0;
 }
+static uint32_t labels[3];
+static int32_t slots(uint32_t o,uint32_t top,uint32_t middle,uint32_t bottom){
+  assert(o==7);labels[0]=top;labels[1]=middle;labels[2]=bottom;return 0;
+}
 int main(void) {
+  panel.slots=slots;
   cube_host_v1 *b = setup();
   b->open_page = open_page;
   h.overlay = overlay;
@@ -87,6 +93,7 @@ int main(void) {
   assert(!event(0, 4) && !render(1, view) && rows == 16);
   assert(v[3] == 0 && v[4] == 3 && v[5] == 1 && alpha[v[2]] == 83);
   assert(!event(1, 11) && v[3] == 1 && v[5] == 0);
+  assert(labels[0]==1 && labels[2]==0);
   assert(!event(1, 12) && v[3] == 2);
   select_slot(0);
   assert(action == 2);

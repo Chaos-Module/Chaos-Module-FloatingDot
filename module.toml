@@ -1,7 +1,7 @@
 schema = 1
 id = "floating_dot"
 name = "灵动点"
-version = "0.1.0"
+version = "0.2.0"
 license = "Apache-2.0"
 entry = "cube_plugin"
 sdk_abi = 1

@@ -21,8 +21,14 @@ static void shortcut(uint32_t slot) {
     error = api->shortcut(host->owner, v[3 + slot]);
 }
 static int apply(const uint8_t *s) {
-  return api->overlay(host->owner, s[0] ? 32 + 8 * s[1] : 0, alpha[s[2]],
-                      s[0] ? shortcut : NULL);
+  int result=api->overlay(host->owner, s[0] ? 32 + 8 * s[1] : 0, alpha[s[2]],
+                          s[0] ? shortcut : NULL);
+  if (!result && s[0] && host->size >= sizeof(cube_overlay_host)) {
+    const cube_overlay_host *panel=(const void *)host;
+    if(panel->slots) result=panel->slots(host->owner,s[3],s[4],s[5]);
+    if(result) api->overlay(host->owner,0,0,NULL);
+  }
+  return result;
 }
 static int32_t activate(const cube_host_v1 *h) {
   api = cube_dev(h);
@@ -98,7 +104,7 @@ static int32_t event(uint32_t p, uint32_t a) {
         next[i] = v[2 + p];
     next[2 + p] = a - 10;
   }
-  int update = !p && (v[0] || next[0]);
+  int update = v[0] || next[0];
   error = update ? apply(next) : 0;
   if (!error) {
     error = config.write_config(host->owner, next, sizeof next);
