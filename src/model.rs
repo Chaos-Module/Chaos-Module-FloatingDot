@@ -3,8 +3,8 @@
 // at b2dcd6b9315552d5becce52a2181cc322f8f9a51, supervisor/src/floating_ball/model.rs
 //! Firmware-independent configuration, nearest-edge geometry and hold-to-drag input.
 
-pub const WIDTH: i32 = 336;
-pub const HEIGHT: i32 = 480;
+pub const WIDTH: i32 = if cfg!(feature = "display-432x514") { 432 } else { 336 };
+pub const HEIGHT: i32 = if cfg!(feature = "display-432x514") { 514 } else { 480 };
 pub const MARGIN: i32 = 12;
 pub const MIN_SIZE: u8 = 32;
 pub const MAX_SIZE: u8 = 72;

@@ -35,8 +35,8 @@ pub(super) fn progress(value: u32) -> u16 {
 }
 unsafe fn input(c: Config, r: &Request) -> u32 {
     let point = Point {
-        x: r.x.clamp(0, 335),
-        y: r.y.clamp(0, 479),
+        x: r.x.clamp(0, model::WIDTH - 1),
+        y: r.y.clamp(0, model::HEIGHT - 1),
     };
     let sector = c.band_sector(point);
     let pos = c.band_progress(point) as i32;

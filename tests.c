@@ -2,6 +2,12 @@
 #include "src/main.c"
 #include <assert.h>
 #include <string.h>
+#ifndef CHAOS_DISPLAY_WIDTH
+#define CHAOS_DISPLAY_WIDTH 336
+#define CHAOS_DISPLAY_HEIGHT 480
+#endif
+#define RIGHT_ANCHOR (CHAOS_DISPLAY_WIDTH - 60u)
+#define BOTTOM_ANCHOR (CHAOS_DISPLAY_HEIGHT - 60u)
 static uint8_t saved[512];
 static uint32_t length, rows;
 static int fail;
@@ -59,10 +65,10 @@ static void test_fan(void) {
     assert(visible > 3000 && visible < 15000);
   }
   req.op = 4;
-  req.x = 300;
+  req.x = CHAOS_DISPLAY_WIDTH - 36;
   req.y = 36;
   assert(render_fan(&req, NULL) == 3);
-  req.x = 201;
+  req.x = CHAOS_DISPLAY_WIDTH - 135;
   req.y = 55;
   assert(render_fan(&req, NULL) == 0);
   req.op = 5;
@@ -79,7 +85,7 @@ static void test_fan(void) {
   assert(!render_fan(&req, NULL));
   req.op = 6;
   req.y = 134;
-  req.x = 279;
+  req.x = CHAOS_DISPLAY_WIDTH - 57;
   assert(render_fan(&req, NULL) > 700);
   req.op = 9;
   assert(!render_fan(&req, NULL));
@@ -167,15 +173,15 @@ int main(void) {
   for (int i = 0; i < 6; i++)
     assert(!event(0, 2));
   assert(diameter == 48);
-  assert(on_release && anchor == (276u | (12u << 16)));
-  uint32_t snapped = on_release(120, 420);
-  assert((snapped >> 16) == 420 && v[6] == 3 && length == 9);
+  assert(on_release && anchor == (RIGHT_ANCHOR | (12u << 16)));
+  uint32_t snapped = on_release(120, BOTTOM_ANCHOR);
+  assert((snapped >> 16) == BOTTOM_ANCHOR && v[6] == 3 && length == 9);
   assert(!deactivate() && !select_slot);
   assert(!activate(b) && anchor == snapped);
   fail = 1;
   assert(on_release(12, 190) == snapped);
   fail = 0;
-  assert(!event(0, 7) && anchor == (276u | (12u << 16)));
+  assert(!event(0, 7) && anchor == (RIGHT_ANCHOR | (12u << 16)));
   assert(!deactivate() && !select_slot);
   saved[4] = saved[3];
   assert(activate(b) < 0);
