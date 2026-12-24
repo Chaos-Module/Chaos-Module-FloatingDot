@@ -117,7 +117,7 @@ static int32_t render(uint32_t p, const cube_ui_v1 *u) {
            CUBE_ROW_LINK | CUBE_ROW_AFTER(12));
     u->row(u->parent, "不透明度", opacity[v[2]], 3,
            CUBE_ROW_LINK | CUBE_ROW_AFTER(13));
-    u->row(u->parent, "截图时显示灵动点", NULL, 8,
+    u->row(u->parent, "截图显示", NULL, 8,
            CUBE_ROW_SWITCH | CUBE_ROW_AFTER(12) |
                (v[SHOW_IN_SHOT] ? CUBE_ROW_CHECKED : 0));
     if (v[6] != 1 || v[7] || v[8])

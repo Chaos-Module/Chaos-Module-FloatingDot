@@ -37,7 +37,7 @@ static uint32_t row(uint32_t p, const char *t, const char *v, uint32_t a,
                     uint32_t f) {
   (void)p;
   if (a == 8) {
-    assert(!strcmp(t, "截图时显示灵动点") && (f & CUBE_ROW_SWITCH));
+    assert(!strcmp(t, "截图显示") && (f & CUBE_ROW_SWITCH));
     shot_checked = !!(f & CUBE_ROW_CHECKED);
   }
   (void)v;
