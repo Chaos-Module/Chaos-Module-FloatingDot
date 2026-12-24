@@ -8,22 +8,27 @@ static void status_row(const cube_ui_v1 *ui) {
   if (error)
     ui->row(ui->parent, "操作失败", "请检查设置后重试", 0, CUBE_ROW_INFO);
 }
-static uint8_t v[9];
+/* Bytes 0..8 belong to the existing dock model. The last byte is a
+ * screenshot preference, independent of drag/size/slot updates. */
+enum { SHOW_IN_SHOT = 9, CONFIG_BYTES = 10 };
+static uint8_t v[CONFIG_BYTES];
 extern uint32_t dot_fan(const uint8_t *, const cube_fan_request *, uint8_t *);
 static uint32_t fan(const cube_fan_request *request, uint8_t *pixels) {
+  if (request && request->op == CUBE_FAN_SHOW_IN_SCREENSHOT)
+    return v[SHOW_IN_SHOT];
   return dot_fan(v, request, pixels);
 }
 extern int32_t dot_parse(const uint8_t *, uint32_t, uint8_t *);
 extern uint32_t dot_update(uint8_t *, uint32_t, int32_t, int32_t);
 static uint32_t released(int32_t x, int32_t y) {
-  uint8_t next[9];
-  for (int i = 0; i < 9; i++)
+  uint8_t next[CONFIG_BYTES];
+  for (int i = 0; i < CONFIG_BYTES; i++)
     next[i] = v[i];
   uint32_t anchor = dot_update(next, 1, x, y);
   error = config.write_config(host->owner, next, sizeof next);
   if (error)
     return dot_update(v, 0, 0, 0);
-  for (int i = 0; i < 9; i++)
+  for (int i = 0; i < CONFIG_BYTES; i++)
     v[i] = next[i];
   return anchor;
 }
@@ -66,6 +71,13 @@ static int32_t activate(const cube_host_v1 *h) {
     return -71;
   uint8_t bytes[16] = {0};
   int n = config.read_config(h->owner, bytes, sizeof bytes);
+  v[SHOW_IN_SHOT] = 0;
+  if (n == CONFIG_BYTES) {
+    if (bytes[SHOW_IN_SHOT] > 1)
+      return -22;
+    v[SHOW_IN_SHOT] = bytes[SHOW_IN_SHOT];
+    n = 9;
+  }
   if (n == -2) {
     n = cube_previous(h, bytes, sizeof bytes);
     if (n < 0 || dot_parse(bytes, n, v))
@@ -105,6 +117,9 @@ static int32_t render(uint32_t p, const cube_ui_v1 *u) {
            CUBE_ROW_LINK | CUBE_ROW_AFTER(12));
     u->row(u->parent, "不透明度", opacity[v[2]], 3,
            CUBE_ROW_LINK | CUBE_ROW_AFTER(13));
+    u->row(u->parent, "截图时显示灵动点", NULL, 8,
+           CUBE_ROW_SWITCH | CUBE_ROW_AFTER(12) |
+               (v[SHOW_IN_SHOT] ? CUBE_ROW_CHECKED : 0));
     if (v[6] != 1 || v[7] || v[8])
       u->row(u->parent, "恢复右上角", NULL, 7, CUBE_ROW_LINK);
     u->row(u->parent, "功能列表", NULL, 0, CUBE_ROW_INFO | CUBE_ROW_HEADING);
@@ -118,13 +133,15 @@ static int32_t render(uint32_t p, const cube_ui_v1 *u) {
 static int32_t event(uint32_t p, uint32_t a) {
   if (!host || p > 3)
     return -22;
-  uint8_t next[9];
-  for (int i = 0; i < 9; i++)
+  uint8_t next[CONFIG_BYTES];
+  for (int i = 0; i < CONFIG_BYTES; i++)
     next[i] = v[i];
   if (!p) {
-    if (!a || a > 7)
+    if (!a || a > 8)
       return -22;
-    if (a == 7)
+    if (a == 8)
+      next[SHOW_IN_SHOT] ^= 1;
+    else if (a == 7)
       dot_update(next, 3, 0, 0);
     else if (a >= 4)
       return host->open_page(host->owner, a - 3);
@@ -135,14 +152,14 @@ static int32_t event(uint32_t p, uint32_t a) {
       return -22;
     dot_update(next, 2, p - 1, a - 10);
   }
-  int update = v[0] || next[0];
+  int update = a != 8 && (v[0] || next[0]);
   error = update ? apply(next) : 0;
   if (!error) {
     error = config.write_config(host->owner, next, sizeof next);
     if (error && update)
       apply(v);
     if (!error)
-      for (int i = 0; i < 9; i++)
+      for (int i = 0; i < CONFIG_BYTES; i++)
         v[i] = next[i];
   }
   host->redraw(host->owner);

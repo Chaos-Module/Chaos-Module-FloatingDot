@@ -10,7 +10,7 @@
 #define BOTTOM_ANCHOR (CHAOS_DISPLAY_HEIGHT - 60u)
 static uint8_t saved[512];
 static uint32_t length, rows;
-static int fail;
+static int fail, shot_checked;
 static int32_t load(uint32_t o, uint8_t *out, uint32_t n) {
   assert(o == 7);
   if (!length)
@@ -36,7 +36,10 @@ static int32_t layout(uint32_t o, int32_t x, uint32_t y) {
 static uint32_t row(uint32_t p, const char *t, const char *v, uint32_t a,
                     uint32_t f) {
   (void)p;
-  (void)t;
+  if (a == 8) {
+    assert(!strcmp(t, "截图时显示灵动点") && (f & CUBE_ROW_SWITCH));
+    shot_checked = !!(f & CUBE_ROW_CHECKED);
+  }
   (void)v;
   (void)a;
   (void)f;
@@ -157,17 +160,22 @@ int main(void) {
   b->open_page = open_page;
   h.overlay = overlay;
   h.shortcut = run;
-  assert(!activate(b) && !render(0, view) && rows == 7);
+  assert(!activate(b) && !render(0, view) && rows == 8 && !shot_checked);
   assert(!event(0, 1) && diameter == 48 && select_slot);
   test_fan();
-  assert(!event(0, 4) && !render(1, view) && rows == 16);
+  assert(!event(0, 4) && !render(1, view) && rows == 17);
   assert(v[3] == 0 && v[4] == 3 && v[5] == 1 && alpha[v[2]] == 83);
   assert(!event(1, 11) && v[3] == 1 && v[5] == 0);
   assert(labels[0] == 1 && labels[2] == 0);
   assert(!event(1, 12) && v[3] == 2);
   select_slot(0);
   assert(action == 2);
+  cube_fan_request query = {.op = CUBE_FAN_SHOW_IN_SCREENSHOT};
+  assert(!render_fan(&query, NULL));
+  assert(!event(0, 8) && !error && render_fan(&query, NULL) == 1);
+  assert(!render(0, view) && shot_checked && saved[9] == 1);
   fail = 1;
+  assert(!event(0, 8) && error && render_fan(&query, NULL) == 1);
   assert(!event(0, 2) && error && diameter == 48);
   fail = 0;
   for (int i = 0; i < 6; i++)
@@ -175,14 +183,23 @@ int main(void) {
   assert(diameter == 48);
   assert(on_release && anchor == (RIGHT_ANCHOR | (12u << 16)));
   uint32_t snapped = on_release(120, BOTTOM_ANCHOR);
-  assert((snapped >> 16) == BOTTOM_ANCHOR && v[6] == 3 && length == 9);
+  assert((snapped >> 16) == BOTTOM_ANCHOR && v[6] == 3 && length == 10);
   assert(!deactivate() && !select_slot);
-  assert(!activate(b) && anchor == snapped);
+  assert(!activate(b) && anchor == snapped && render_fan(&query, NULL) == 1);
   fail = 1;
   assert(on_release(12, 190) == snapped);
   fail = 0;
   assert(!event(0, 7) && anchor == (RIGHT_ANCHOR | (12u << 16)));
   assert(!deactivate() && !select_slot);
+  saved[9] = 2;
+  assert(activate(b) < 0);
+  for (int n = 9; n >= 6; n -= 3) {
+    length = n;
+    assert(!activate(b) && !render_fan(&query, NULL));
+    assert(!event(0, 8) && length == 10 && saved[9]);
+    assert(!event(0, 8) && !saved[9]);
+    assert(!deactivate());
+  }
   saved[4] = saved[3];
   assert(activate(b) < 0);
 }

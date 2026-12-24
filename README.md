@@ -2,7 +2,11 @@
 
 CH-FLOAT-001..003。面向 P67 3.101.043 和 4.103.053，各固件需配套 Core。基于 Figma 44:438 和 44:748。六档大小、五档透明度与三槽九项，重复选择自动交换。配置仅在写入成功时更新，切换后同步浮层标签。原版图形和命中判定由 Cube 提供，浮层由共享组件承载，系统层和定时器由宿主管理。
 
-经项目权利人授权移入 WenHuaYiYang/Chaos-Module b2dcd6b9 的 supervisor/src/floating_ball/model.rs。沿用 DOT1、DOT2 解码和四边吸附、相对位置、槽位交换。长按 450 毫秒后拖动，松手保存。旧六字节 Cube 配置保留，首次拖动后升级到九字节。主仓运行 `python tests/run_native_checks.py`。
+经项目权利人授权移入 WenHuaYiYang/Chaos-Module b2dcd6b9 的 supervisor/src/floating_ball/model.rs。沿用 DOT1、DOT2 解码和四边吸附、相对位置、槽位交换。长按 450 毫秒后拖动，松手保存。旧六字节 Cube 配置保留，再次保存时升级到十字节。主仓运行 `python tests/run_native_checks.py`。
+
+## 0.5.0
+
+「截图时显示灵动点」默认关闭。开启后截图只保留圆点，关闭后托盘和圆点都隐藏。截图时直接关闭托盘，普通收起保留动画。录屏不受此开关影响。需搭配同批 Core。兼容六字节和九字节设置，第十字节保存截图开关。
 
 ## 0.4.0
 
